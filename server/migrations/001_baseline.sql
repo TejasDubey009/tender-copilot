@@ -67,8 +67,10 @@ CREATE TABLE IF NOT EXISTS public.tender_cache (
     eligibility_rules   JSONB NOT NULL DEFAULT '{}',
     source_url          TEXT,
     raw_pdf_path        TEXT,    -- Supabase Storage path
-    scraped_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    expires_at          TIMESTAMPTZ GENERATED ALWAYS AS (scraped_at + INTERVAL '72 hours') STORED
+    scraped_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    -- expires_at is NOT stored — filter stale tenders with:
+    -- WHERE scraped_at > NOW() - INTERVAL '72 hours'
+    -- TIMESTAMPTZ + INTERVAL is non-immutable in PG; cannot use GENERATED ALWAYS AS
 );
 
 CREATE INDEX IF NOT EXISTS idx_tender_cache_deadline  ON public.tender_cache(deadline);
