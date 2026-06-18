@@ -48,10 +48,12 @@ CREATE INDEX IF NOT EXISTS idx_analytics_trend
 -- ── Row Level Security ────────────────────────────────────────────────────
 ALTER TABLE public.bid_analytics ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "bid_analytics: authenticated read" ON public.bid_analytics;
 CREATE POLICY "bid_analytics: authenticated read"
     ON public.bid_analytics FOR SELECT
     USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "bid_analytics: service role write" ON public.bid_analytics;
 CREATE POLICY "bid_analytics: service role write"
     ON public.bid_analytics FOR ALL
     USING (auth.role() = 'service_role');

@@ -104,20 +104,24 @@ CREATE TRIGGER trg_consortium_updated_at
 -- ── Row Level Security ────────────────────────────────────────────────────
 ALTER TABLE public.consortium_profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "profiles: own profile select" ON public.consortium_profiles;
 CREATE POLICY "profiles: own profile select"
     ON public.consortium_profiles FOR SELECT
     USING (auth.uid() = company_id);
 
+DROP POLICY IF EXISTS "profiles: own profile insert" ON public.consortium_profiles;
 CREATE POLICY "profiles: own profile insert"
     ON public.consortium_profiles FOR INSERT
     WITH CHECK (auth.uid() = company_id);
 
+DROP POLICY IF EXISTS "profiles: own profile update" ON public.consortium_profiles;
 CREATE POLICY "profiles: own profile update"
     ON public.consortium_profiles FOR UPDATE
     USING (auth.uid() = company_id)
     WITH CHECK (auth.uid() = company_id);
 
 -- Also allow service_role to read all profiles (used by matchmaking view)
+DROP POLICY IF EXISTS "profiles: service role select" ON public.consortium_profiles;
 CREATE POLICY "profiles: service role select"
     ON public.consortium_profiles FOR SELECT
     USING (auth.role() = 'service_role');
@@ -125,6 +129,7 @@ CREATE POLICY "profiles: service role select"
 
 ALTER TABLE public.consortium_matches ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "matches: participants select" ON public.consortium_matches;
 CREATE POLICY "matches: participants select"
     ON public.consortium_matches FOR SELECT
     USING (
@@ -133,6 +138,7 @@ CREATE POLICY "matches: participants select"
         )
     );
 
+DROP POLICY IF EXISTS "matches: participants update" ON public.consortium_matches;
 CREATE POLICY "matches: participants update"
     ON public.consortium_matches FOR UPDATE
     USING (
@@ -141,6 +147,7 @@ CREATE POLICY "matches: participants update"
         )
     );
 
+DROP POLICY IF EXISTS "matches: service role write" ON public.consortium_matches;
 CREATE POLICY "matches: service role write"
     ON public.consortium_matches FOR ALL
     USING (auth.role() = 'service_role');
