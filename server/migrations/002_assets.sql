@@ -3,15 +3,21 @@
 -- Q2: Relational core fields + JSONB params for dynamic machinery data
 -- ============================================================
 
-CREATE TYPE IF NOT EXISTS asset_status_enum AS ENUM (
-    'active', 'idle', 'under_maintenance', 'decommissioned'
-);
+DO $$ BEGIN
+    CREATE TYPE asset_status_enum AS ENUM (
+        'active', 'idle', 'under_maintenance', 'decommissioned'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TYPE IF NOT EXISTS asset_category_enum AS ENUM (
-    'excavator', 'crane', 'concrete_mixer', 'compactor',
-    'generator', 'dumper', 'grader', 'drilling_rig',
-    'piling_machine', 'other'
-);
+DO $$ BEGIN
+    CREATE TYPE asset_category_enum AS ENUM (
+        'excavator', 'crane', 'concrete_mixer', 'compactor',
+        'generator', 'dumper', 'grader', 'drilling_rig',
+        'piling_machine', 'other'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE IF NOT EXISTS public.asset_inventory (
     id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

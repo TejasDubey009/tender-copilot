@@ -5,14 +5,20 @@
 -- Q6: Document-level processing — raw_text holds entire document
 -- ============================================================
 
-CREATE TYPE IF NOT EXISTS legal_entity_type_enum AS ENUM (
-    'clause', 'act', 'entity', 'definition', 'exemption', 'penalty', 'procedure'
-);
+DO $$ BEGIN
+    CREATE TYPE legal_entity_type_enum AS ENUM (
+        'clause', 'act', 'entity', 'definition', 'exemption', 'penalty', 'procedure'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TYPE IF NOT EXISTS corpus_source_enum AS ENUM (
-    'GFR', 'GeM_MSME_Manual', 'CPWD_Guidelines', 'State_Circular',
-    'CVC_Guidelines', 'Finance_Ministry_Order', 'Other'
-);
+DO $$ BEGIN
+    CREATE TYPE corpus_source_enum AS ENUM (
+        'GFR', 'GeM_MSME_Manual', 'CPWD_Guidelines', 'State_Circular',
+        'CVC_Guidelines', 'Finance_Ministry_Order', 'Other'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ── Legal Documents ────────────────────────────────────────────────────────
 -- Q6: raw_text stores the entire document — no pre-chunking.

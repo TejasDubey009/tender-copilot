@@ -4,13 +4,19 @@
 -- Q8: Partial-blind — name/company hidden, metrics exposed in view
 -- ============================================================
 
-CREATE TYPE IF NOT EXISTS turnover_band_enum AS ENUM (
-    'under_40L', '40L_to_1Cr', '1Cr_to_5Cr', '5Cr_to_25Cr', 'above_25Cr'
-);
+DO $$ BEGIN
+    CREATE TYPE turnover_band_enum AS ENUM (
+        'under_40L', '40L_to_1Cr', '1Cr_to_5Cr', '5Cr_to_25Cr', 'above_25Cr'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TYPE IF NOT EXISTS match_status_enum AS ENUM (
-    'proposed', 'awaiting_confirmation', 'locked', 'rejected', 'expired'
-);
+DO $$ BEGIN
+    CREATE TYPE match_status_enum AS ENUM (
+        'proposed', 'awaiting_confirmation', 'locked', 'rejected', 'expired'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ── Consortium Profiles ───────────────────────────────────────────────────
 -- Q8: company_id is the sensitive field hidden from discovery view

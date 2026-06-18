@@ -28,9 +28,12 @@ CREATE INDEX IF NOT EXISTS idx_users_email ON public.users(email);
 -- ── Company Vault ─────────────────────────────────────────────────────────
 -- Q1: zk_proof_hash holds SHA-256 of snarkjs Groth16 proof JSON.
 --     Raw financial figures are NEVER stored here.
-CREATE TYPE IF NOT EXISTS verification_status_enum AS ENUM (
-    'pending', 'gov_check_passed', 'gov_check_failed', 'zk_verified', 'fully_verified'
-);
+DO $$ BEGIN
+    CREATE TYPE verification_status_enum AS ENUM (
+        'pending', 'gov_check_passed', 'gov_check_failed', 'zk_verified', 'fully_verified'
+    );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE IF NOT EXISTS public.company_vault (
     id                   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
