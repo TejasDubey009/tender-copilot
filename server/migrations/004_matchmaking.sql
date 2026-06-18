@@ -54,12 +54,13 @@ CREATE TABLE IF NOT EXISTS public.consortium_matches (
     proposed_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     locked_at             TIMESTAMPTZ,
     -- Q7: Absolute no self-match rule
-    CONSTRAINT no_self_match    CHECK (profile_a_id <> profile_b_id),
-    -- Prevent duplicate match pairs
-    CONSTRAINT uq_match_pair    UNIQUE (
-        LEAST(profile_a_id::TEXT, profile_b_id::TEXT)::UUID,
-        GREATEST(profile_a_id::TEXT, profile_b_id::TEXT)::UUID
-    )
+    CONSTRAINT no_self_match    CHECK (profile_a_id <> profile_b_id)
+);
+
+-- Prevent duplicate match pairs (must be an index because expressions aren't allowed in UNIQUE constraints)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_match_pair_idx ON public.consortium_matches (
+    LEAST(profile_a_id::TEXT, profile_b_id::TEXT),
+    GREATEST(profile_a_id::TEXT, profile_b_id::TEXT)
 );
 
 CREATE INDEX IF NOT EXISTS idx_match_profile_a  ON public.consortium_matches(profile_a_id);
