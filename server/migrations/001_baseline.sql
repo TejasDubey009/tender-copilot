@@ -88,3 +88,51 @@ CREATE TRIGGER trg_users_updated_at
 CREATE TRIGGER trg_vault_updated_at
     BEFORE UPDATE ON public.company_vault
     FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ── Row Level Security ────────────────────────────────────────────────────
+-- IMPORTANT: RLS must be enabled + policies defined together.
+-- Without policies, enabling RLS locks out ALL rows from anon/authenticated clients.
+
+-- users: each user can only read/write their own profile row
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "users: own row select"
+    ON public.users FOR SELECT
+    USING (auth.uid() = id);
+
+CREATE POLICY "users: own row insert"
+    ON public.users FOR INSERT
+    WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "users: own row update"
+    ON public.users FOR UPDATE
+    USING (auth.uid() = id)
+    WITH CHECK (auth.uid() = id);
+
+-- company_vault: strictly private — only the owning user can touch their vault
+ALTER TABLE public.company_vault ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "vault: own vault select"
+    ON public.company_vault FOR SELECT
+    USING (auth.uid() = user_id);
+
+CREATE POLICY "vault: own vault insert"
+    ON public.company_vault FOR INSERT
+    WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "vault: own vault update"
+    ON public.company_vault FOR UPDATE
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- tender_cache: any authenticated user can read; only service role can write
+-- (the browser-use scraper runs with the service key)
+ALTER TABLE public.tender_cache ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "tender_cache: authenticated read"
+    ON public.tender_cache FOR SELECT
+    USING (auth.role() = 'authenticated');
+
+CREATE POLICY "tender_cache: service role write"
+    ON public.tender_cache FOR ALL
+    USING (auth.role() = 'service_role');
