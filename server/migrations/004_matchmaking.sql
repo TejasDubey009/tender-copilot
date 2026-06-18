@@ -100,3 +100,47 @@ CREATE TRIGGER trg_match_locked_at
 CREATE TRIGGER trg_consortium_updated_at
     BEFORE UPDATE ON public.consortium_profiles
     FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ── Row Level Security ────────────────────────────────────────────────────
+ALTER TABLE public.consortium_profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "profiles: own profile select"
+    ON public.consortium_profiles FOR SELECT
+    USING (auth.uid() = company_id);
+
+CREATE POLICY "profiles: own profile insert"
+    ON public.consortium_profiles FOR INSERT
+    WITH CHECK (auth.uid() = company_id);
+
+CREATE POLICY "profiles: own profile update"
+    ON public.consortium_profiles FOR UPDATE
+    USING (auth.uid() = company_id)
+    WITH CHECK (auth.uid() = company_id);
+
+-- Also allow service_role to read all profiles (used by matchmaking view)
+CREATE POLICY "profiles: service role select"
+    ON public.consortium_profiles FOR SELECT
+    USING (auth.role() = 'service_role');
+
+
+ALTER TABLE public.consortium_matches ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "matches: participants select"
+    ON public.consortium_matches FOR SELECT
+    USING (
+        auth.uid() IN (
+            SELECT company_id FROM public.consortium_profiles WHERE id = profile_a_id OR id = profile_b_id
+        )
+    );
+
+CREATE POLICY "matches: participants update"
+    ON public.consortium_matches FOR UPDATE
+    USING (
+        auth.uid() IN (
+            SELECT company_id FROM public.consortium_profiles WHERE id = profile_a_id OR id = profile_b_id
+        )
+    );
+
+CREATE POLICY "matches: service role write"
+    ON public.consortium_matches FOR ALL
+    USING (auth.role() = 'service_role');

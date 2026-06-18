@@ -62,3 +62,23 @@ CREATE INDEX IF NOT EXISTS idx_asset_params_gin  ON public.asset_inventory USING
 CREATE TRIGGER trg_asset_updated_at
     BEFORE UPDATE ON public.asset_inventory
     FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ── Row Level Security ────────────────────────────────────────────────────
+ALTER TABLE public.asset_inventory ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "asset_inventory: own assets select"
+    ON public.asset_inventory FOR SELECT
+    USING (auth.uid() = company_id);
+
+CREATE POLICY "asset_inventory: own assets insert"
+    ON public.asset_inventory FOR INSERT
+    WITH CHECK (auth.uid() = company_id);
+
+CREATE POLICY "asset_inventory: own assets update"
+    ON public.asset_inventory FOR UPDATE
+    USING (auth.uid() = company_id)
+    WITH CHECK (auth.uid() = company_id);
+
+CREATE POLICY "asset_inventory: own assets delete"
+    ON public.asset_inventory FOR DELETE
+    USING (auth.uid() = company_id);

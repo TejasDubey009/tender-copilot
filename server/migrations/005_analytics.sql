@@ -44,3 +44,14 @@ CREATE INDEX IF NOT EXISTS idx_analytics_department  ON public.bid_analytics(dep
 -- Composite for L1 price trend queries by category+region over time
 CREATE INDEX IF NOT EXISTS idx_analytics_trend
     ON public.bid_analytics(category, region, award_date);
+
+-- ── Row Level Security ────────────────────────────────────────────────────
+ALTER TABLE public.bid_analytics ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "bid_analytics: authenticated read"
+    ON public.bid_analytics FOR SELECT
+    USING (auth.role() = 'authenticated');
+
+CREATE POLICY "bid_analytics: service role write"
+    ON public.bid_analytics FOR ALL
+    USING (auth.role() = 'service_role');

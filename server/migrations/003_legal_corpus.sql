@@ -94,3 +94,21 @@ CREATE INDEX IF NOT EXISTS idx_legal_embedding_ivfflat
 
 CREATE INDEX IF NOT EXISTS idx_embedding_doc_id  ON public.legal_embeddings(doc_id);
 CREATE INDEX IF NOT EXISTS idx_embedding_node_id ON public.legal_embeddings(node_id);
+
+-- ── Row Level Security ────────────────────────────────────────────────────
+-- Legal Corpus is read-only for users, written by backend services
+ALTER TABLE public.legal_corpus_documents ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "legal_docs: authenticated read" ON public.legal_corpus_documents FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "legal_docs: service role write" ON public.legal_corpus_documents FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE public.graph_nodes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "graph_nodes: authenticated read" ON public.graph_nodes FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "graph_nodes: service role write" ON public.graph_nodes FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE public.graph_edges ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "graph_edges: authenticated read" ON public.graph_edges FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "graph_edges: service role write" ON public.graph_edges FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE public.legal_embeddings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "legal_embeddings: authenticated read" ON public.legal_embeddings FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "legal_embeddings: service role write" ON public.legal_embeddings FOR ALL USING (auth.role() = 'service_role');
