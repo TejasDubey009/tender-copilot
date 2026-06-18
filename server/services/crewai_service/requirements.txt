@@ -1,0 +1,6 @@
+# ── CrewAI Multi-Agent Swarm Service ─────────────────────────────────────────
+# Isolated venv — crewai owns pydantic>=2.11.9
+# Install: python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+
+crewai==1.14.7
+crewai-tools

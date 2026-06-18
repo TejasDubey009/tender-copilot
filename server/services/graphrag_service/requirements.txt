@@ -1,0 +1,12 @@
+# ── GraphRAG Legal Corpus Service ───────────────────────────────────────────
+# Install into: server/services/graphrag_service/venv
+# python -m venv venv && source venv/bin/activate && pip install -r requirements-graphrag.txt
+
+graphrag==3.1.0
+
+# ── Service Bridge ───────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+pydantic==2.10.5
+python-dotenv==1.0.1

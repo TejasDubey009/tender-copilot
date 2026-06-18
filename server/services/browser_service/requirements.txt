@@ -1,0 +1,5 @@
+# ── Browser-Use Vision Scraper Service ───────────────────────────────────────
+# Isolated venv — browser-use owns pydantic<2.11.0
+# Install: python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+
+browser-use==0.1.48
