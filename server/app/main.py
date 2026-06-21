@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routers import assets, matchmaking, vault, webhook
+from app.routers import assets, matchmaking, vault, webhook, admin, tenders
 
 settings = get_settings()
 
@@ -25,6 +25,8 @@ app.include_router(webhook.router)
 app.include_router(vault.router)
 app.include_router(assets.router)
 app.include_router(matchmaking.router)
+app.include_router(admin.router)
+app.include_router(tenders.router)
 
 
 @app.get("/health", tags=["infra"])
