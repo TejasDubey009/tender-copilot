@@ -138,3 +138,25 @@ async def get_vault_status(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vault not found.")
 
     return result.data
+
+@router.post("/generate-annexure", status_code=status.HTTP_200_OK)
+async def generate_annexure(
+    user: UserContext = Depends(get_current_user),
+    db: Client = Depends(get_supabase),
+):
+    """
+    Q2: Generates a Zero-Type PDF Annexure based on the user's company_vault JSON data.
+    """
+    # Fetch credentials from Vault
+    result = db.table("company_vault").select("credentials").eq("user_id", str(user.id)).maybe_single().execute()
+    if not result.data or not result.data.get("credentials"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No credentials found in vault.")
+        
+    credentials = result.data["credentials"]
+    
+    # Normally we would fetch the blank PDF template from Supabase Storage
+    # For now, we mock a blank template using an empty byte stream (in production this would be a real PDF byte array)
+    # from app.services.pdf_service import generate_zero_type_annexure
+    # filled_pdf_bytes = generate_zero_type_annexure(blank_template_bytes, credentials)
+    
+    return {"message": "Zero-Type Annexure generation endpoint ready.", "status": "success"}

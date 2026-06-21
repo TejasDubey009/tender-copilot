@@ -21,3 +21,8 @@ pypdfform==2.1.0
 httpx==0.28.1
 python-dotenv==1.0.1
 structlog==25.1.0
+
+# ── Phase 1 Missing Libraries ───────────────────────────────────────────────
+browser-use
+graphrag
+crewai
